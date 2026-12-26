@@ -11,9 +11,9 @@ dev 배포 단계에서 OpenSearch Serverless Collection의 *data access policy*
 ```json
 {
   "Principal": [
-    "arn:aws:iam::061525506239:root",
-    "arn:aws:iam::061525506239:role/ontology-assembly-dev-compute-ApiTaskRole...",
-    "arn:aws:iam::061525506239:role/ontology-assembly-dev-compute-AdMatcherRole..."
+    "arn:aws:iam::123456789012:root",
+    "arn:aws:iam::123456789012:role/ontology-assembly-dev-compute-ApiTaskRole...",
+    "arn:aws:iam::123456789012:role/ontology-assembly-dev-compute-AdMatcherRole..."
   ]
 }
 ```

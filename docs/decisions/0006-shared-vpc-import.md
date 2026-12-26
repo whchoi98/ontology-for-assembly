@@ -6,7 +6,7 @@
 
 ## Context
 
-[[ADR-0001]] 차용 결정에서 *"gcc는 retail VPC import였지만 assembly는 독립 VPC"*로 명시했었다. 하지만 같은 AWS 계정(061525506239, ap-northeast-2)에서 다음 ontology 프로젝트들이 동시 운영 중이다:
+[[ADR-0001]] 차용 결정에서 *"gcc는 retail VPC import였지만 assembly는 독립 VPC"*로 명시했었다. 하지만 같은 AWS 계정(123456789012, ap-northeast-2)에서 다음 ontology 프로젝트들이 동시 운영 중이다:
 
 - **ontology-for-gcc** (CloudFormation `ontology-gcc-dev-*`)
 - **ontology-for-retail** (`OntologyRetail*`)

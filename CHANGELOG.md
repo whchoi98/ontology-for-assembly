@@ -77,7 +77,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `web/Dockerfile` 신규: node:20-slim 3-stage build (deps → builder → runtime). Next.js standalone 출력만 복사 (이미지 슬림). NODE_ENV=production + 비루트 사용자.
 - `.dockerignore`: build context 슬림 (.git, .claude, .harness-eval, infra-cdk, docs, tests, node_modules 등 제외).
 - ECR 리포지토리 2개 생성 (ap-northeast-2):
-  - `ontology-assembly-dev-api`: URI `061525506239.dkr.ecr.ap-northeast-2.amazonaws.com/ontology-assembly-dev-api`
+  - `ontology-assembly-dev-api`: URI `123456789012.dkr.ecr.ap-northeast-2.amazonaws.com/ontology-assembly-dev-api`
   - `ontology-assembly-dev-web`: 동일 패턴
   - scanOnPush=true + 라이프사이클 정책 (untagged 7일·tagged 30개 한도)
   - 태그: Project=ontology-assembly, Env=dev, ManagedBy=manual

@@ -105,7 +105,7 @@ def _to_list_entry(art: Article) -> ArticleListEntry:
 def _generate_insights(art: Article, primary_topic: Optional[TopicLink]) -> list[str]:
     """기사 본문에서 추출 가능한 인사이트 3-5개 (PoC mock).
 
-    Production: Sonnet 4.6 + retrieval로 동적 추출. PoC는 토픽·참조 entity·발의 패턴 기반.
+    Production: Sonnet 5.6 + retrieval로 동적 추출. PoC는 토픽·참조 entity·발의 패턴 기반.
     """
     insights: list[str] = []
 

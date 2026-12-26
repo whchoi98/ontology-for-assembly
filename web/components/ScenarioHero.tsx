@@ -14,7 +14,7 @@ import { getScenario } from '@/lib/scenario-meta';
 // real (🟢 Neptune·OpenSearch real query), hybrid (🟡 일부 real + 일부 합성), synthetic (🔵 가공)
 const DATA_SOURCE_MAP: Record<string, { kind: 'real' | 'hybrid' | 'synthetic'; note: string }> = {
   A: { kind: 'real',      note: 'real OpenSearch indexed — 의안 2,098 + 의원 286 (BM25 Nori + Cohere KNN). 22대 임기 OpenAPI 적재.' },
-  B: { kind: 'hybrid',    note: 'Bedrock Sonnet 4.6 real LLM + OpenSearch real RAG retrieval. AgentCore Memory session.' },
+  B: { kind: 'hybrid',    note: 'Bedrock Sonnet 5.6 real LLM + OpenSearch real RAG retrieval. AgentCore Memory session.' },
   C: { kind: 'synthetic', note: '합성 기사 60건 — 언론사 자체 archive 도입 시 real 연결. real 의원·의안 cross-link.' },
   D: { kind: 'synthetic', note: '합성 기사 + 페르소나 affinity matrix. real 의원 cross-link 가능.' },
   E: { kind: 'hybrid',    note: 'real 의원 286 + real PROPOSED 1,927 엣지 cluster. KMeans 분류는 합성.' },
@@ -38,9 +38,9 @@ const DATA_SOURCE_MAP: Record<string, { kind: 'real' | 'hybrid' | 'synthetic'; n
 const METHODOLOGY: Record<string, { algo: string[]; metric: string[] }> = {
   A: { algo: ['BM25 (Nori 한국어 토크나이저) top-50', 'Cohere embed-v4 KNN top-50 (1024-dim, multilingual)', 'Reciprocal Rank Fusion (RRF, k=60)', 'Cohere rerank-v3 cross-encoder top-10'],
        metric: ['평균 reranked confidence 0.78 ± 0.12', '페르소나별 top_k 자동 조정 (5~30)'] },
-  B: { algo: ['Stage 1 Chatbot: OpenSearch RAG + 단일 Sonnet 4.6 호출 (~2s)', 'Stage 2 Agent: Tool Use 10 도구 + AgentCore Memory (~5s)', 'Stage 3 Agentic: Planner→Graph→Analyst→Editor 4 에이전트 (~15s)'],
+  B: { algo: ['Stage 1 Chatbot: OpenSearch RAG + 단일 Sonnet 5.6 호출 (~2s)', 'Stage 2 Agent: Tool Use 10 도구 + AgentCore Memory (~5s)', 'Stage 3 Agentic: Planner→Graph→Analyst→Editor 4 에이전트 (~15s)'],
        metric: ['token usage·latency·output length 정량 비교', 'cost-quality trade-off measurement'] },
-  C: { algo: ['Sonnet 4.6 streaming insights', 'AgentCore Code Interpreter (Firecracker microVM) + matplotlib', '정치 균형 score (ADR-0004 4-layer)'],
+  C: { algo: ['Sonnet 5.6 streaming insights', 'AgentCore Code Interpreter (Firecracker microVM) + matplotlib', '정치 균형 score (ADR-0004 4-layer)'],
        metric: ['평균 균형 score 0.84', 'similarity matrix top-5 KNN'] },
   D: { algo: ['Topic affinity (0.40) + KPI keyword (0.35) + Tone fit (0.25) 가중', '6 페르소나 × 11 카테고리 affinity matrix', 'Cohere embed-v4 similarity'],
        metric: ['top persona confidence 0.87+', 'cross-tab cohort variance'] },
@@ -137,7 +137,7 @@ export default function ScenarioHero({ code, subtitle, rightSlot }: Props) {
                     </ul>
                   </div>
                   <div className="mt-3 pt-2 border-t border-slate-800 text-[10px] text-slate-500 leading-relaxed">
-                    공통 baseline: BM25(Nori) + Cohere embed-v4 + rerank-v3 + Bedrock Sonnet 4.6 (temperature 0.2) + Guardrails (ADR-0004) + AgentCore Memory.
+                    공통 baseline: BM25(Nori) + Cohere embed-v4 + rerank-v3 + Bedrock Sonnet 5.6 (effort low) + Guardrails (ADR-0004) + AgentCore Memory.
                   </div>
                 </div>
               </details>

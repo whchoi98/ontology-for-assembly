@@ -21,7 +21,7 @@ import { getScenario } from '../../lib/scenario-meta';
 
 
 const ASSISTANT_NAME = '데스크';
-const ASSISTANT_TAGLINE = '편집 데스크 + Sonnet 4.6 + 정치 중립성 가드';
+const ASSISTANT_TAGLINE = '편집 데스크 + Sonnet 5.6 + 정치 중립성 가드';
 
 
 // 페르소나별 추천 질문 — gcc 패턴 30 questions
@@ -186,7 +186,7 @@ export default function ChatPage() {
     return [
       `# ${ASSISTANT_NAME} 분석 — ${personaDef?.nameKr ?? persona}`,
       ``,
-      `> 생성: ${ts} · 페르소나: ${personaDef?.nameKr ?? persona} (${persona}) · 모델: Sonnet 4.6`,
+      `> 생성: ${ts} · 페르소나: ${personaDef?.nameKr ?? persona} (${persona}) · 모델: Sonnet 5.6`,
       ``,
       ...messages.flatMap((m) => [
         `## ${m.role === 'user' ? '질문' : ASSISTANT_NAME}`,
@@ -237,7 +237,7 @@ export default function ChatPage() {
 </style></head><body>
 <h1>${ASSISTANT_NAME} 분석 — ${personaDef?.nameKr ?? persona}</h1>
 <div style="color:#666;font-size:11px;margin-bottom:24px;">
-  생성: ${ts} · 페르소나: <strong>${personaDef?.nameKr ?? persona}</strong> (${persona}) · 모델: Sonnet 4.6
+  생성: ${ts} · 페르소나: <strong>${personaDef?.nameKr ?? persona}</strong> (${persona}) · 모델: Sonnet 5.6
 </div>
 ${body}
 </body></html>`;
@@ -263,7 +263,7 @@ ${body}
           <span className="text-amber-300 font-medium">
             {PERSONAS.find((p) => p.id === persona)?.nameKr ?? persona}
           </span>
-          {' '}어조 · 10 도구 · Sonnet 4.6 · 정치 중립성 가드
+          {' '}어조 · 10 도구 · Sonnet 5.6 · 정치 중립성 가드
         </div>
       </header>
 

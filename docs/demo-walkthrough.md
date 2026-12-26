@@ -159,7 +159,7 @@ A. `docs/deploy-logs/cost-estimate.md` 참조. dev 환경 ~$600/월(OpenSearch S
 
 A.
 - AgentCore Memory short-term 캐시로 반복 질문 cost 감소.
-- OpenSearch Serverless로 RAG 검색 → Sonnet 4.6 호출 횟수 최소화.
+- OpenSearch Serverless로 RAG 검색 → Sonnet 5.6 호출 횟수 최소화.
 - 시연 평균: Sonnet 1회 호출 + Cohere embed 1회 + rerank 1회 = ~$0.05/시연.
 - `/ops/trace` 패널에서 호출별 latency·비용 라이브 모니터링.
 

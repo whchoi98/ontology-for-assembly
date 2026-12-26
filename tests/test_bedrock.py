@@ -27,9 +27,9 @@ def test_invoke_returns_invoke_result():
 
 
 def test_invoke_uses_default_model_when_unspecified():
-    """모델 미지정 시 Sonnet 4.6 사용 (BEDROCK_CHAT_MODEL_ID env 또는 default)."""
+    """모델 미지정 시 Sonnet 5.6 사용 (BEDROCK_CHAT_MODEL_ID env 또는 default)."""
     result = bedrock.invoke("test", persona_id="editorial", scenario_code="A")
-    # conftest에서 BEDROCK_CHAT_MODEL_ID=global.anthropic.claude-sonnet-4-6 주입
+    # conftest에서 BEDROCK_CHAT_MODEL_ID=global.anthropic.claude-sonnet-5-6 주입
     assert "sonnet" in result.model_id.lower()
 
 
@@ -227,3 +227,80 @@ def test_general_reader_response_uses_friendly_tone():
     # 친근한 종결어미 + 안내 진입점
     assert "요" in text  # ~할까요, ~돼요 등
     assert "내 지역구" in text or "관심 토픽" in text
+
+
+# ─── Sonnet 5.x 요청 모양·응답 파싱 (boto3 mock, 실 호출 없음) ───────────────
+
+class _FakeRuntime:
+    def __init__(self, payload=None, events=None):
+        self.payload, self.events, self.kwargs = payload, events, None
+
+    def invoke_model(self, **kwargs):
+        import io
+        import json
+        self.kwargs = kwargs
+        return {"body": io.BytesIO(json.dumps(self.payload).encode())}
+
+    def converse_stream(self, **kwargs):
+        self.kwargs = kwargs
+        return {"stream": iter(self.events)}
+
+
+@pytest.fixture
+def real_mode(monkeypatch):
+    """DEMO mode를 끄고 bedrock-runtime client를 fake로 교체."""
+    from api import aws_clients
+
+    def _install(fake):
+        monkeypatch.setenv("DEMO_PUBLIC_MODE", "false")
+
+        class _Session:
+            def client(self, *_a, **_k):
+                return fake
+
+        monkeypatch.setattr(aws_clients, "session", lambda: _Session())
+        return fake
+
+    return _install
+
+
+def test_invoke_sends_effort_and_skips_thinking_block(real_mode):
+    import json
+    fake = real_mode(_FakeRuntime(payload={
+        "stop_reason": "end_turn",
+        "content": [
+            {"type": "thinking", "thinking": "내부 추론", "signature": "sig"},
+            {"type": "text", "text": "답변 (출처: 국회 OpenAPI)"},
+        ],
+    }))
+    result = bedrock.invoke("AI 입법")
+    assert result.text == "답변 (출처: 국회 OpenAPI)"
+    body = json.loads(fake.kwargs["body"])
+    assert body["output_config"] == {"effort": "low"}
+    assert not {"temperature", "top_p", "top_k"} & set(body)
+
+
+@pytest.mark.parametrize("payload", [
+    {"stop_reason": "refusal", "content": []},
+    {"stop_reason": "max_tokens", "content": [{"type": "thinking", "thinking": "", "signature": "s"}]},
+])
+def test_invoke_without_answer_raises_alarm(real_mode, payload):
+    real_mode(_FakeRuntime(payload=payload))
+    result = bedrock.invoke("AI 입법")
+    assert result.alarm is True
+    assert result.alarm_reason == "model_no_answer"
+    assert result.text
+
+
+def test_invoke_stream_skips_reasoning_deltas(real_mode):
+    fake = real_mode(_FakeRuntime(events=[
+        {"contentBlockDelta": {"contentBlockIndex": 0, "delta": {"reasoningContent": {"text": "추론"}}}},
+        {"contentBlockDelta": {"contentBlockIndex": 0, "delta": {"reasoningContent": {"signature": "s"}}}},
+        {"contentBlockDelta": {"contentBlockIndex": 1, "delta": {"text": "본문"}}},
+        {"messageStop": {"stopReason": "end_turn"}},
+    ]))
+    events = list(bedrock.invoke_stream("AI 입법"))
+    assert [e for e in events if e[0] == "delta"] == [("delta", "본문")]
+    assert events[-1][0] == "final" and events[-1][1].text == "본문"
+    assert "temperature" not in fake.kwargs["inferenceConfig"]
+    assert fake.kwargs["additionalModelRequestFields"] == {"output_config": {"effort": "low"}}

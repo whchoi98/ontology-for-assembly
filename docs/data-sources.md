@@ -153,7 +153,7 @@ Neptune (graph)  +  OpenSearch (text/vector)
 |---|---|
 | **데이터 출처 라벨** | 모든 응답에 `source: "real"`/`"synthetic"`/`"external"` 필드 자동 첨부 |
 | **신뢰구간 (95% CI)** | ROI ±18%, similarity ±0.05, 표결 일치율 ±5pp |
-| **Reproducibility** | `seed=20260513` 고정 + Bedrock `temperature=0.2` |
+| **Reproducibility** | `seed=20260513` 고정 + Bedrock `effort=low` (Sonnet 5.x는 temperature 미지원) |
 | **Bedrock Guardrails** | 시나리오 B·C·I·K 응답 입·출력 양쪽 4-layer 필터 (ADR-0004) |
 | **political_balance_score** | 모든 LLM 응답에 자동 첨부, `<0.8` 시 UI 노란 경고 |
 | **Reader.political_leaning 등 정치 성향 추론 필드 금지** | SECURITY.md §3 (저장·생성 모두 차단) |

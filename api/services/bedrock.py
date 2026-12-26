@@ -1,17 +1,17 @@
-"""Bedrock Sonnet 4.6 invoke 단일 진입점.
+"""Bedrock Sonnet 5.6 invoke 단일 진입점.
 
 모든 LLM 호출은 이 함수를 통과해야 한다. 직접 boto3 `invoke_model` 호출 금지.
 이 함수가 자동으로 처리:
 1. persona system prompt 합성 (NEUTRALITY_GUARD_SUFFIX 포함)
 2. Bedrock Guardrails 입력 스크럽 (ADR-0004 Layer 1)
-3. Bedrock Sonnet 4.6 invoke
+3. Bedrock Sonnet 5.6 invoke
 4. 출력 정치 중립성 평가 + annotate (ADR-0004 Layer 3)
 5. 알람 감지
 
 `DEMO_PUBLIC_MODE=true`에서는 mock 응답으로 fallback. 테스트·로컬 개발에 사용.
 
 References:
-- ADR-0001 (Sonnet 4.6 고정, Haiku silent downgrade 금지)
+- ADR-0001 (Sonnet 고정, Haiku silent downgrade 금지)
 - ADR-0004 (정치 중립성 다층 가드레일)
 - spec §7 핵심 컴포넌트 노트
 """
@@ -23,6 +23,8 @@ import time
 from dataclasses import dataclass, field
 from typing import Iterator, Optional
 
+from botocore.config import Config
+
 from api.services import guardrails
 from api.services.persona import system_prompt
 
@@ -30,32 +32,42 @@ __all__ = ["InvokeResult", "invoke", "invoke_stream", "scenario_max_tokens"]
 
 
 # 기본 모델 — ADR-0001 D11. Haiku 등으로 silent downgrade 금지.
-DEFAULT_MODEL_ID = "global.anthropic.claude-sonnet-4-6"
+DEFAULT_MODEL_ID = "global.anthropic.claude-sonnet-5-6"
+
+# Sonnet 5.x는 temperature·topP·topK를 400으로 거부한다. 추론 깊이는 output_config.effort로 조절하고,
+# 단발 요약·채팅 호출뿐이므로 low를 쓴다.
+DEFAULT_EFFORT = "low"
+
+# 추론이 끝날 때까지 응답이 없을 수 있어 botocore 기본 60초보다 길게 둔다.
+_BEDROCK_CONFIG = Config(read_timeout=120)
+
+_TRUNCATED_NOTE = "\n\n[응답 절단: max_tokens 초과]"
 
 
 # 시나리오별 max_tokens — 운영자가 응답 길이 예측 + Bedrock 비용 측정 + max_tokens stop_reason 진짜 절단 시그널.
+# 추론 토큰도 이 한도에 포함된다 (답변 길이의 약 2배로 설정).
 SCENARIO_MAX_TOKENS: dict[str, int] = {
-    "A": 1024,   # 검색 요약
-    "B": 4096,   # 챗봇 final
-    "C": 4096,   # 기사 인사이트
-    "D": 1024,   # 페르소나 매칭
-    "E": 2048,   # 클러스터 라벨
-    "F": 1024,   # 룩어라이크 설명
-    "G": 1024,   # ROI 코멘트
-    "H": 1024,   # 지도 설명
-    "I": 1024,   # 중립성 코멘트
-    "J": 2048,   # 외부 신호 융합
-    "K": 2048,   # 이상치 narrative
-    "L": 2048,   # 광고 판단
-    "M": 4096,   # 의원 여정 long-form
-    "N": 2048,   # 이슈×입법 상관
+    "A": 2048,   # 검색 요약
+    "B": 8192,   # 챗봇 final
+    "C": 8192,   # 기사 인사이트
+    "D": 2048,   # 페르소나 매칭
+    "E": 4096,   # 클러스터 라벨
+    "F": 2048,   # 룩어라이크 설명
+    "G": 2048,   # ROI 코멘트
+    "H": 2048,   # 지도 설명
+    "I": 2048,   # 중립성 코멘트
+    "J": 4096,   # 외부 신호 융합
+    "K": 4096,   # 이상치 narrative
+    "L": 4096,   # 광고 판단
+    "M": 8192,   # 의원 여정 long-form
+    "N": 4096,   # 이슈×입법 상관
 }
 
 
 def scenario_max_tokens(scenario_code: str, override: Optional[int] = None) -> int:
     if override is not None and override > 0:
         return override
-    return SCENARIO_MAX_TOKENS.get(scenario_code, 2048)
+    return SCENARIO_MAX_TOKENS.get(scenario_code, 4096)
 
 
 @dataclass(frozen=True)
@@ -96,8 +108,8 @@ def invoke(
     persona_id: Optional[str] = "editorial",
     scenario_code: str = "A",
     model_id: Optional[str] = None,
-    temperature: float = 0.3,
-    max_tokens: int = 2048,
+    effort: str = DEFAULT_EFFORT,
+    max_tokens: int = 4096,
 ) -> InvokeResult:
     """단일 진입점 LLM 호출.
 
@@ -105,9 +117,9 @@ def invoke(
         user_message: 사용자 입력 (라우터에서 받은 query).
         persona_id: 6 페르소나 중 하나. None이면 editorial.
         scenario_code: A–N 한 글자.
-        model_id: 미지정 시 BEDROCK_CHAT_MODEL_ID env 또는 Sonnet 4.6.
-        temperature: Anthropic 권장 0.0–1.0.
-        max_tokens: 응답 토큰 상한.
+        model_id: 미지정 시 BEDROCK_CHAT_MODEL_ID env 또는 Sonnet 5.6.
+        effort: 추론 깊이 (low / medium / high).
+        max_tokens: 추론 + 응답 토큰 상한.
 
     Returns:
         InvokeResult — 텍스트 + 정치 중립성 메타데이터.
@@ -115,6 +127,7 @@ def invoke(
     Behavior:
         - 입력이 정치 중립성 가드레일에 차단되면 fallback 텍스트 + alarm=True 반환.
         - 정상 응답도 political_balance_score < 0.8이면 alarm=True (응답은 전달).
+        - 모델이 거절하거나 본문 없이 끝나면 안내 텍스트 + alarm=True 반환.
         - DEMO_PUBLIC_MODE에서는 mock 응답으로 fallback.
     """
     import time
@@ -142,9 +155,13 @@ def invoke(
         sys_prompt=sys_prompt,
         user_message=user_message,
         model_id=selected_model,
-        temperature=temperature,
+        effort=effort,
         max_tokens=max_tokens,
     )
+    if not response_text.strip():
+        result = _no_answer_result(pid, scenario_code, selected_model)
+        _record(result, int((time.monotonic() - t0) * 1000))
+        return result
 
     # 4. 출력 평가 + annotate (ADR-0004 Layer 3)
     annotation = guardrails.annotate_response(response_text, pid)
@@ -205,17 +222,32 @@ def _blocked_input_result(
     )
 
 
+def _no_answer_result(persona_id: str, scenario_code: str, model_id: str) -> InvokeResult:
+    """모델이 거절(refusal)했거나 본문 없이 끝났을 때의 InvokeResult."""
+    return InvokeResult(
+        text="(모델이 이 요청에 답하지 않았습니다. 다른 표현으로 질문해 주세요.)",
+        model_id=model_id,
+        persona_id=persona_id,
+        scenario_code=scenario_code,
+        guardrail_passed=False,
+        political_balance_score=0.0,
+        alarm=True,
+        alarm_reason="model_no_answer",
+        balance_components={},
+    )
+
+
 def _bedrock_invoke(
     sys_prompt: str,
     user_message: str,
     model_id: str,
-    temperature: float,
+    effort: str,
     max_tokens: int,
 ) -> str:
     """Bedrock invoke 분기.
 
     Demo mode (`DEMO_PUBLIC_MODE=true`): mock 응답.
-    Production: boto3 `bedrock-runtime.invoke_model`.
+    Production: boto3 `bedrock-runtime.invoke_model`. 거절되면 빈 문자열.
     """
     if _demo_mode():
         return _mock_response(user_message, sys_prompt)
@@ -223,18 +255,25 @@ def _bedrock_invoke(
     # Production 경로
     from api.aws_clients import session as boto_session  # lazy import
 
-    client = boto_session().client("bedrock-runtime")
+    client = boto_session().client("bedrock-runtime", config=_BEDROCK_CONFIG)
     body = json.dumps({
         "anthropic_version": "bedrock-2023-05-31",
         "max_tokens": max_tokens,
-        "temperature": temperature,
+        "output_config": {"effort": effort},
         "system": sys_prompt,
         "messages": [{"role": "user", "content": user_message}],
     })
     response = client.invoke_model(modelId=model_id, body=body)
     payload = json.loads(response["body"].read())
-    # Anthropic on Bedrock: content는 list of {type, text}
-    return "".join(part.get("text", "") for part in payload.get("content", []))
+    if payload.get("stop_reason") == "refusal":
+        return ""
+    # content는 thinking 블록으로 시작할 수 있다 — text 블록만 모은다.
+    text = "".join(
+        part.get("text", "") for part in payload.get("content", []) if part.get("type") == "text"
+    )
+    if text and payload.get("stop_reason") == "max_tokens":
+        text += _TRUNCATED_NOTE
+    return text
 
 
 def _mock_response(user_message: str, sys_prompt: str) -> str:
@@ -1493,7 +1532,7 @@ def _enrich_appendix(user_message: str, persona_id: str) -> str:
         f"- **Sample size**: 의원 n=286 (real, OpenAPI) · 의안 n≈500 · 표결 n≈1,000 · 발언 n≈3,000 · 청원 n=7 · 위원회 n=17\n"
         f"- **신뢰구간 (95% CI)**: ROI ±18% · similarity ±0.05 · 표결 일치율 ±5pp · cluster coherence ±0.08\n"
         f"- **통계 유의성**: cluster z>1.5 (p<0.05) · outlier z>2.0 (p<0.025) · burst z>1.96 (p<0.05) 검증\n"
-        f"- **Reproducibility**: `seed=20260513` (결정적 합성) · Bedrock `temperature=0.2` · rerank-v3 cross-encoder\n"
+        f"- **Reproducibility**: `seed=20260513` (결정적 합성) · Bedrock `effort=low` · rerank-v3 cross-encoder\n"
         f"- **신뢰도 ({persona_id})**: {conf}\n"
         f"- **KPI 변환**: {kpi}\n"
         f"\n"
@@ -1512,7 +1551,7 @@ def _enrich_appendix(user_message: str, persona_id: str) -> str:
             f"1. **Retrieval**: OpenSearch BM25(Nori) top-50 + Cohere embed-v4 KNN top-50\n"
             f"2. **Fusion**: Reciprocal Rank Fusion (RRF, k=60)\n"
             f"3. **Rerank**: Cohere rerank-v3 cross-encoder top-10\n"
-            f"4. **LLM**: Bedrock Sonnet 4.6 (chat·insights) + AgentCore Memory (session)\n"
+            f"4. **LLM**: Bedrock Sonnet 5.6 (chat·insights) + AgentCore Memory (session)\n"
             f"5. **Guardrails**: ADR-0004 4-layer (input·output·balance score·blocked topics)\n"
             f"6. **Persona-aware**: 6 페르소나별 system prompt + KPI 변환\n"
             f"7. **Trace**: 모든 도구 호출 + Cypher query + cohort filter 로깅 (`/ops` 콘솔)\n"
@@ -3082,7 +3121,7 @@ def _mock_for_scenario_insight(user_message: str, persona_id: str) -> str:
 
 
 # 시나리오별 mock 인사이트 (label 매칭 — label은 SCENARIO_PROMPTS["label"]와 정합).
-# 각 시나리오는 *5섹션 marker text*를 가짐 — Sonnet 4.6 실 호출 시는 더 풍부함.
+# 각 시나리오는 *5섹션 marker text*를 가짐 — Sonnet 5.6 실 호출 시는 더 풍부함.
 _SCENARIO_INSIGHT_MOCKS: dict = {
     "의미 검색": {
         "headline": "BM25(Nori) + Cohere embed-v4 KNN + RRF fusion → rerank-v3로 검색 정확도 향상 (출처: OpenSearch Serverless 2026-05).",
@@ -3142,9 +3181,9 @@ _SCENARIO_INSIGHT_MOCKS: dict = {
         "cta": "- 의원 timeline + 미디어 화제성 (시나리오 J) overlay → 의제 라이프사이클 분석\n- 동일 위원회 cohort percentile rank 정량 비교\n- 분기별 burst pattern PDF 출력",
     },
     "3-stage 챗봇": {
-        "headline": "Chatbot(RAG)·Agent(Tool Use)·Agentic(4 에이전트) 3단계 진화 비교 시연 — 같은 질문에 다른 깊이/근거/도구 사용량 (출처: Bedrock Sonnet 4.6).",
+        "headline": "Chatbot(RAG)·Agent(Tool Use)·Agentic(4 에이전트) 3단계 진화 비교 시연 — 같은 질문에 다른 깊이/근거/도구 사용량 (출처: Bedrock Sonnet 5.6).",
         "findings": (
-            "- Stage 1 Chatbot RAG: OpenSearch retrieval + 단일 Sonnet 4.6 호출, ~2s\n"
+            "- Stage 1 Chatbot RAG: OpenSearch retrieval + 단일 Sonnet 5.6 호출, ~2s\n"
             "- Stage 2 Agent: Tool Use (10 tools) + AgentCore Memory, ~5s\n"
             "- Stage 3 Agentic: Planner→Graph→Analyst→Editor 4 에이전트 협업, ~15s\n"
             "- 응답 깊이/근거/도구 사용량 정량 비교 (총 토큰·tools_called·agents_invoked)\n"
@@ -3237,7 +3276,7 @@ _SCENARIO_INSIGHT_MOCKS: dict = {
         "findings": (
             "- KMeans + Cohere embed-v4 활동 vector → 5 cluster\n"
             "- cross_party_share 0.4-0.7 = 정파 가로지르는 협력 그룹\n"
-            "- Sonnet 4.6 cluster naming + dominant topic 자동 라벨\n"
+            "- Sonnet 5.6 cluster naming + dominant topic 자동 라벨\n"
             "- 시나리오 K 표결 이상치와 cross-reference 가능\n"
         ),
         "persona": {
@@ -3332,7 +3371,7 @@ _SCENARIO_INSIGHT_MOCKS: dict = {
         "findings": (
             "- 3 유형 자동 라벨: party_line_break / close_vote / cross_party\n"
             "- deviation_score (z-score 기반) + threshold filter\n"
-            "- AI 패턴 라벨 (Sonnet 4.6) + 정량 정성 결합\n"
+            "- AI 패턴 라벨 (Sonnet 5.6) + 정량 정성 결합\n"
             "- PDF 3-page 시그니처: 표지·이상치 분포·인사이트\n"
         ),
         "persona": {
@@ -3349,7 +3388,7 @@ _SCENARIO_INSIGHT_MOCKS: dict = {
     "광고 매칭": {
         "headline": "keyword vs embedding vs Agent 3-way 비교 — 같은 콘텐츠·후보에 다른 결정 + AI 거버넌스 시연 (출처: Ad Matcher Lambda + Bedrock).",
         "findings": (
-            "- 3 모드: keyword / embedding / Agent (Sonnet 4.6 + reasoning trace)\n"
+            "- 3 모드: keyword / embedding / Agent (Sonnet 5.6 + reasoning trace)\n"
             "- Agent만 비위 의혹·비극·미성년 피해 콘텐츠에서 자동 광고 거절\n"
             "- AdMatchDecision 노드에 reasoning trace 저장 → 감사 가능\n"
             "- 매칭 정확도 + CTR + 광고주 평판 보호 동시 달성\n"
@@ -3525,7 +3564,7 @@ _SCENARIO_INSIGHT_MOCKS: dict = {
         "cta": "- Top 5 결합 의원 cross-reference (시나리오 F)\n- 분기별 heatmap 시계열 PDF\n- 이슈 lifecycle 1단계 prediction",
     },
     "_default": {
-        "headline": "22대 국회 활동 정량 분석 — 페르소나별 KPI 우선순위로 맞춤 해석 (출처: 국회 OpenAPI + Sonnet 4.6).",
+        "headline": "22대 국회 활동 정량 분석 — 페르소나별 KPI 우선순위로 맞춤 해석 (출처: 국회 OpenAPI + Sonnet 5.6).",
         "findings": (
             "- 시나리오별 specialized 분석 (BM25·KNN·Cohere·Bedrock Agents·Code Interpreter)\n"
             "- 페르소나별 KPI 어휘 + 어조 자동 변환 (편집국·데이터AI·광고·B2C·B2B)\n"
@@ -3791,7 +3830,7 @@ def invoke_stream(
     persona_id: Optional[str] = "editorial",
     scenario_code: str = "B",
     model_id: Optional[str] = None,
-    temperature: float = 0.3,
+    effort: str = DEFAULT_EFFORT,
     max_tokens: Optional[int] = None,
     chunk_chars: int = 16,
     chunk_delay_sec: float = 0.02,
@@ -3845,7 +3884,7 @@ def invoke_stream(
                 sys_prompt=sys_prompt,
                 user_message=user_message,
                 model_id=selected_model,
-                temperature=temperature,
+                effort=effort,
                 max_tokens=mt,
             )
     except Exception as exc:
@@ -3862,6 +3901,13 @@ def invoke_stream(
         yield ("error", tb)
         yield ("final", err_result)
         _record(err_result, int((time.monotonic() - t0) * 1000))
+        return
+
+    if not full_text.strip():
+        no_answer = _no_answer_result(pid, scenario_code, selected_model)
+        yield ("delta", no_answer.text)
+        yield ("final", no_answer)
+        _record(no_answer, int((time.monotonic() - t0) * 1000))
         return
 
     # 출력 평가 + final
@@ -3891,21 +3937,23 @@ def _stream_demo_chunked(
 
 def _stream_converse(
     sys_prompt: str, user_message: str, model_id: str,
-    temperature: float, max_tokens: int,
+    effort: str, max_tokens: int,
 ) -> Iterator[tuple[str, object]]:
     """Bedrock converse_stream contentBlockDelta loop.
 
     각 contentBlockDelta마다 delta event emit → CloudFront idle timeout reset.
-    Returns full_text via generator return value.
+    추론(reasoningContent) delta는 본문이 아니므로 내보내지 않는다.
+    Returns full_text via generator return value (거절되면 빈 문자열).
     """
     from api.aws_clients import session as boto_session
 
-    client = boto_session().client("bedrock-runtime")
+    client = boto_session().client("bedrock-runtime", config=_BEDROCK_CONFIG)
     response = client.converse_stream(
         modelId=model_id,
         system=[{"text": sys_prompt}],
         messages=[{"role": "user", "content": [{"text": user_message}]}],
-        inferenceConfig={"maxTokens": max_tokens, "temperature": temperature},
+        inferenceConfig={"maxTokens": max_tokens},
+        additionalModelRequestFields={"output_config": {"effort": effort}},
     )
 
     parts: list[str] = []
@@ -3916,8 +3964,10 @@ def _stream_converse(
                 parts.append(chunk)
                 yield ("delta", chunk)
         elif "messageStop" in event:
-            # stop_reason: end_turn / max_tokens / stop_sequence — 운영 시그널
+            # stop_reason: end_turn / max_tokens / stop_sequence / refusal — 운영 시그널
             stop_reason = event["messageStop"].get("stopReason")
-            if stop_reason == "max_tokens":
-                yield ("delta", "\n\n[응답 절단: max_tokens 초과]")
+            if stop_reason == "refusal":
+                return ""
+            if stop_reason == "max_tokens" and parts:
+                yield ("delta", _TRUNCATED_NOTE)
     return "".join(parts)

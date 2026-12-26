@@ -19,7 +19,7 @@
 
 | Service | 역할 | "무엇을 결정하는가" |
 |---|---|---|
-| **Bedrock LLM (Sonnet 4.6)** | reasoning · 자연어 생성 · *어느 도구를 쓸지 판단* | "이 질문엔 KNN 검색? 아니면 Cypher 집계?" |
+| **Bedrock LLM (Sonnet 5.6)** | reasoning · 자연어 생성 · *어느 도구를 쓸지 판단* | "이 질문엔 KNN 검색? 아니면 Cypher 집계?" |
 | **AgentCore** | tool dispatcher · session memory · trace 관리 | "LLM의 tool call을 실제 service 호출로 변환" |
 | **OpenSearch (AOSS)** | 텍스트 의미 검색 (BM25 + KNN) | "이 query와 유사한 *문서 top-K*" |
 | **Neptune (Graph DB)** | 관계 traversal · cohort 집계 | "이 person의 *cohort·표결·이웃*" |
@@ -40,7 +40,7 @@
 │  1. OpenSearch hybrid_search(query, top_k=5)                  │
 │     → BM25(Nori) + KNN(Cohere embed-v4) + RRF                │
 │  2. Bedrock.invoke(query + context_text)                      │
-│     → Sonnet 4.6 단일 호출, tool use 없음                     │
+│     → Sonnet 5.6 단일 호출, tool use 없음                     │
 │  3. response 반환                                              │
 └────────────────────────────────────────────────────────────────┘
 
@@ -138,7 +138,7 @@
 │           AgentCore Runtime (Bedrock Converse API)              │
 │                                                                  │
 │  ┌──────────────────────────────────────────────────────────┐  │
-│  │  Bedrock LLM (Sonnet 4.6)                                  │  │
+│  │  Bedrock LLM (Sonnet 5.6)                                  │  │
 │  │    - 사용자 query 이해                                     │  │
 │  │    - 도구 선택 (tool_use 응답)                            │  │
 │  │    - tool_result 받아 최종 답변 작성                       │  │
@@ -280,7 +280,7 @@ Agentic paradigm:    Query → Planner → Graph → Analyst → Editor (multi-s
 
 | 모니터링 대상 | 위치 | 확인 방법 |
 |---|---|---|
-| LLM 호출 횟수·token 사용 | CloudWatch Bedrock metrics | `/aws/bedrock/anthropic.claude-sonnet-4-6` |
+| LLM 호출 횟수·token 사용 | CloudWatch Bedrock metrics | `/aws/bedrock/anthropic.claude-sonnet-5-6` |
 | Tool 호출 trace | `/api/ops` 운영 콘솔 | `_TRACE_BUF` 링버퍼 |
 | AOSS query 지연 | CloudWatch OS Serverless | OCU 사용량 |
 | Neptune query 지연 | CloudWatch Neptune metrics | `MainRequestQueuePendingRequests` |

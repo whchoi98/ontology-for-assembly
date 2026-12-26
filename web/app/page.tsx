@@ -189,7 +189,7 @@ export default function HomePage() {
         <div className="text-xs text-slate-500 mb-2">국회 인사이트 허브</div>
         <p className="text-sm text-slate-400">
           22대 국회 활동 분석 · 6 페르소나 × 14 시나리오. 좌측 페르소나 토글로 어조·정렬·hint가 즉시 재구성 ·
-          Sonnet 4.6 + Neptune + OpenSearch + AgentCore.
+          Sonnet 5.6 + Neptune + OpenSearch + AgentCore.
         </p>
       </header>
 
@@ -283,7 +283,7 @@ export default function HomePage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           <Link href="/chat" className="p-3 bg-slate-800/60 border border-slate-700 rounded hover:border-amber-500/50 transition-colors">
             <div className="text-xs text-amber-300 font-semibold mb-1">데스크 챗봇</div>
-            <div className="text-[11px] text-slate-400">Sonnet 4.6 대화</div>
+            <div className="text-[11px] text-slate-400">Sonnet 5.6 대화</div>
           </Link>
           <Link href="/mindmap" className="p-3 bg-slate-800/60 border border-slate-700 rounded hover:border-blue-500/50 transition-colors">
             <div className="text-xs text-blue-300 font-semibold mb-1">온톨로지 관계 그래프</div>

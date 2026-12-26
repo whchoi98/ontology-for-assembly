@@ -11,7 +11,7 @@
 
 ## System Overview
 
-`ontology-for-assembly` is a multi-runtime monorepo demo that runs 23 newsroom Agentic AI scenarios (A–W) and 6 personas on top of a 31-class domain ontology sourced from the Korean National Assembly Open API. A Python FastAPI backend (21 routers) and a Next.js 14 frontend run as ARM64 Fargate services behind CloudFront, backed by Amazon Neptune (openCypher) and OpenSearch Serverless (hybrid BM25 + KNN), with Bedrock Sonnet 4.6 and AgentCore providing the agentic layer. All infrastructure is provisioned by AWS CDK v2 across 6 stacks that import a shared VPC (ADR-0006).
+`ontology-for-assembly` is a multi-runtime monorepo demo that runs 23 newsroom Agentic AI scenarios (A–W) and 6 personas on top of a 31-class domain ontology sourced from the Korean National Assembly Open API. A Python FastAPI backend (21 routers) and a Next.js 16 frontend run as ARM64 Fargate services behind CloudFront, backed by Amazon Neptune (openCypher) and OpenSearch Serverless (hybrid BM25 + KNN), with Bedrock Sonnet 5.6 and AgentCore providing the agentic layer. All infrastructure is provisioned by AWS CDK v2 across 6 stacks that import a shared VPC (ADR-0006).
 
 ## Components by Layer
 
@@ -38,7 +38,7 @@
 
 | Component | Location | Role |
 |---|---|---|
-| Bedrock entrypoint | `api/services/bedrock.py` | Single `invoke()`/`invoke_stream()` for Sonnet 4.6; deterministic demo mock fallback |
+| Bedrock entrypoint | `api/services/bedrock.py` | Single `invoke()`/`invoke_stream()` for Sonnet 5.6; deterministic demo mock fallback |
 | Multi-agent pipeline | `api/services/multi_agent.py` | Scenario B Stage 3: Planner to Graph to Analyst to Editor |
 | Stage dispatch | `api/services/three_stage.py` | Chatbot / Agent / Agentic mode branching |
 | Guardrails | `api/services/guardrails.py` | political_balance_score computation |
@@ -59,7 +59,7 @@
 
 | Component | Location | Role |
 |---|---|---|
-| Next.js 14 app | `web/app/` | 23 scenario pages + members + mindmap + Object Explorer + ops + codegraph (graphify static asset, no backend) |
+| Next.js 16 app | `web/app/` | 23 scenario pages + members + mindmap + Object Explorer + ops + codegraph (graphify static asset, no backend) |
 | API clients | `web/lib/api-client.ts`, `scenario-clients.ts` | Typed SSE + REST, X-Persona-Id auto-attach |
 | Sidebar SSOT | `web/components/Sidebar.tsx` | `SCENARIOS` array drives nav, icons, badges |
 
@@ -107,7 +107,7 @@
               ▼               ▼        ▼         ▼              ▼
        ┌────────────┐ ┌────────────┐ ┌──────┐ ┌──────────┐ ┌──────────┐
        │  Neptune   │ │ OpenSearch │ │ DDB  │ │  Bedrock │ │AgentCore │
-       │ (openCypher)│ │ Serverless │ │ x4   │ │Sonnet 4.6│ │Mem + CI  │
+       │ (openCypher)│ │ Serverless │ │ x4   │ │Sonnet 5.6│ │Mem + CI  │
        └────────────┘ └────────────┘ └──────┘ └──────────┘ └──────────┘
               ▲               ▲
               │               │  (one-shot ECS task)
@@ -156,7 +156,7 @@ See `docs/runbooks/01-deployment.md` for the deployment runbook. Recommended add
 
 ## 시스템 개요
 
-`ontology-for-assembly`는 국회 열린데이터광장 OpenAPI에서 가져온 31-class 도메인 온톨로지 위에서 23개 언론사 Agentic AI 시나리오(A–W)와 6 페르소나를 구동하는 멀티 런타임 모노레포 데모입니다. Python FastAPI 백엔드(21 라우터)와 Next.js 14 프론트엔드가 CloudFront 뒤의 ARM64 Fargate 서비스로 실행되고, Amazon Neptune(openCypher)과 OpenSearch Serverless(하이브리드 BM25 + KNN)가 데이터를, Bedrock Sonnet 4.6과 AgentCore가 에이전트 계층을 담당합니다. 모든 인프라는 공유 VPC를 import하는 6개 스택의 AWS CDK v2로 프로비저닝됩니다(ADR-0006).
+`ontology-for-assembly`는 국회 열린데이터광장 OpenAPI에서 가져온 31-class 도메인 온톨로지 위에서 23개 언론사 Agentic AI 시나리오(A–W)와 6 페르소나를 구동하는 멀티 런타임 모노레포 데모입니다. Python FastAPI 백엔드(21 라우터)와 Next.js 16 프론트엔드가 CloudFront 뒤의 ARM64 Fargate 서비스로 실행되고, Amazon Neptune(openCypher)과 OpenSearch Serverless(하이브리드 BM25 + KNN)가 데이터를, Bedrock Sonnet 5.6과 AgentCore가 에이전트 계층을 담당합니다. 모든 인프라는 공유 VPC를 import하는 6개 스택의 AWS CDK v2로 프로비저닝됩니다(ADR-0006).
 
 ## 계층별 컴포넌트
 
@@ -183,7 +183,7 @@ See `docs/runbooks/01-deployment.md` for the deployment runbook. Recommended add
 
 | 컴포넌트 | 위치 | 역할 |
 |---|---|---|
-| Bedrock 진입점 | `api/services/bedrock.py` | Sonnet 4.6 단일 `invoke()`/`invoke_stream()`; 결정적 demo mock fallback |
+| Bedrock 진입점 | `api/services/bedrock.py` | Sonnet 5.6 단일 `invoke()`/`invoke_stream()`; 결정적 demo mock fallback |
 | 멀티 에이전트 | `api/services/multi_agent.py` | 시나리오 B Stage 3: Planner→Graph→Analyst→Editor |
 | Stage 분기 | `api/services/three_stage.py` | Chatbot / Agent / Agentic 모드 분기 |
 | Guardrails | `api/services/guardrails.py` | political_balance_score 계산 |
@@ -204,7 +204,7 @@ See `docs/runbooks/01-deployment.md` for the deployment runbook. Recommended add
 
 | 컴포넌트 | 위치 | 역할 |
 |---|---|---|
-| Next.js 14 앱 | `web/app/` | 23 시나리오 페이지 + members + mindmap + Object Explorer + ops + codegraph (graphify 정적 자산, 백엔드 없음) |
+| Next.js 16 앱 | `web/app/` | 23 시나리오 페이지 + members + mindmap + Object Explorer + ops + codegraph (graphify 정적 자산, 백엔드 없음) |
 | API 클라이언트 | `web/lib/api-client.ts`, `scenario-clients.ts` | 타입드 SSE + REST, X-Persona-Id 자동 첨부 |
 | Sidebar SSOT | `web/components/Sidebar.tsx` | `SCENARIOS` 배열이 내비·아이콘·배지 구동 |
 
@@ -252,7 +252,7 @@ See `docs/runbooks/01-deployment.md` for the deployment runbook. Recommended add
               ▼               ▼        ▼         ▼              ▼
        ┌────────────┐ ┌────────────┐ ┌──────┐ ┌──────────┐ ┌──────────┐
        │  Neptune   │ │ OpenSearch │ │ DDB  │ │  Bedrock │ │AgentCore │
-       │ (openCypher)│ │ Serverless │ │ x4   │ │Sonnet 4.6│ │Mem + CI  │
+       │ (openCypher)│ │ Serverless │ │ x4   │ │Sonnet 5.6│ │Mem + CI  │
        └────────────┘ └────────────┘ └──────┘ └──────────┘ └──────────┘
               ▲               ▲
               │               │  (일회성 ECS 태스크)

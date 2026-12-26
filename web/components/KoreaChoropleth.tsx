@@ -13,10 +13,14 @@
  */
 import React, { useState } from 'react';
 import { ComposableMap, Geographies, Geography, ZoomableGroup } from 'react-simple-maps';
+import type { GeographyProps } from 'react-simple-maps';
 import type { SidoStats } from '../lib/scenario-clients';
 
 
 const GEO_URL = '/skorea-provinces.geo.json';
+// 투영 중심이자 ZoomableGroup의 중심. ZoomableGroup에 주지 않으면 react-simple-maps 5는
+// 경위도 [0, 0]을 가운데에 두어 지도가 화면 밖으로 나간다.
+const MAP_CENTER: [number, number] = [127.8, 36.3];
 
 // density_label → 채도 단계 매핑 (다크 톤 blue scale)
 const DENSITY_FILL: Record<string, string> = {
@@ -33,6 +37,32 @@ const GEO_NAME_NORMALIZE: Record<string, string> = {
   '강원도': '강원특별자치도',
   '전라북도': '전북특별자치도',
 };
+
+
+type GeographyStyles = Record<'default' | 'hover' | 'pressed', React.CSSProperties>;
+
+/**
+ * react-simple-maps 5는 `style={{ default, hover, pressed }}`를 받지 않는다.
+ * v3가 내부에서 하던 상태 전환(마우스와 키보드 포커스는 hover, 누르는 동안 pressed)을 여기서 한다.
+ */
+function StatefulGeography({
+  styles, onMouseEnter, onMouseLeave, ...rest
+}: Omit<GeographyProps, 'ref' | 'style'> & { styles: GeographyStyles }) {
+  const [active, setActive] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  return (
+    <Geography
+      {...rest}
+      onMouseEnter={(e) => { setActive(true); onMouseEnter?.(e); }}
+      onMouseLeave={(e) => { setActive(false); setPressed(false); onMouseLeave?.(e); }}
+      onFocus={() => setActive(true)}
+      onBlur={() => { setActive(false); setPressed(false); }}
+      onMouseDown={() => setPressed(true)}
+      onMouseUp={() => setPressed(false)}
+      style={styles[pressed ? 'pressed' : active ? 'hover' : 'default']}
+    />
+  );
+}
 
 
 export interface KoreaChoroplethProps {
@@ -89,27 +119,27 @@ export function KoreaChoropleth({
       <div className="relative" style={{ background: '#0f172a' }}>
         <ComposableMap
           projection="geoMercator"
-          projectionConfig={{ scale: 5500, center: [127.8, 36.3] }}
+          projectionConfig={{ scale: 5500, center: MAP_CENTER }}
           width={800}
           height={height}
           style={{ width: '100%', height: 'auto' }}
         >
-          <ZoomableGroup zoom={1}>
+          <ZoomableGroup center={MAP_CENTER} zoom={1}>
             <Geographies geography={GEO_URL}>
               {({ geographies }) =>
                 geographies.map((geo) => {
-                  const name = String(geo.properties.name ?? geo.properties.CTP_KOR_NM ?? '');
+                  const name = String(geo.properties?.name ?? geo.properties?.CTP_KOR_NM ?? '');
                   const stats = lookupFromGeoName(name);
                   const fill = stats ? (DENSITY_FILL[stats.density_label] ?? DEFAULT_FILL) : DEFAULT_FILL;
                   const isSelected = stats && stats.key === selectedKey;
                   return (
-                    <Geography
+                    <StatefulGeography
                       key={geo.rsmKey}
                       geography={geo}
                       onMouseEnter={() => setHoverName(name)}
                       onMouseLeave={() => setHoverName(null)}
                       onClick={() => stats && onSelect?.(stats.key)}
-                      style={{
+                      styles={{
                         default: {
                           fill,
                           stroke: '#1e293b',

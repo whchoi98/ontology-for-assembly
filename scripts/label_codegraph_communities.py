@@ -1,5 +1,5 @@
 """Annotate graphify-out/graph.json communities with semantic Korean
-metadata via AWS Bedrock Sonnet 4.6.
+metadata via AWS Bedrock Sonnet 5.6.
 
 Replaces the simple `community_labels` map with a richer
 `community_meta` schema:
@@ -28,8 +28,8 @@ Usage:
     python3 scripts/label_codegraph_communities.py \\
         --graph web/public/codegraph/graph.json [--limit 200] [--dry-run]
 
-Re-running re-derives metadata. Bedrock at temperature 0.2 keeps labels
-stable across runs (drift ≤ small word-order changes).
+Re-running re-derives metadata. Sonnet 5.6 takes no temperature, so expect
+some wording drift between runs.
 """
 from __future__ import annotations
 
@@ -45,7 +45,7 @@ from typing import Any, Dict, List
 import boto3
 
 REGION = os.environ.get("AWS_REGION", "ap-northeast-2")
-MODEL_ID = os.environ.get("BEDROCK_CHAT_MODEL_ID", "global.anthropic.claude-sonnet-4-6")
+MODEL_ID = os.environ.get("BEDROCK_CHAT_MODEL_ID", "global.anthropic.claude-sonnet-5-6")
 
 NODES_PER_COMMUNITY_FOR_PROMPT = 15
 
@@ -103,9 +103,12 @@ def _enrich_one(client, cid: int, reps: List[Dict[str, Any]]) -> Dict[str, Any]:
     resp = client.converse(
         modelId=MODEL_ID,
         messages=[{"role": "user", "content": [{"text": prompt}]}],
-        inferenceConfig={"maxTokens": 400, "temperature": 0.2},
+        # Sonnet 5.x: no temperature (400), and thinking counts toward maxTokens
+        # and may precede the answer, so leave room and pick text blocks by type.
+        inferenceConfig={"maxTokens": 4096},
+        additionalModelRequestFields={"output_config": {"effort": "low"}},
     )
-    raw = resp["output"]["message"]["content"][0]["text"].strip()
+    raw = "".join(b["text"] for b in resp["output"]["message"]["content"] if "text" in b).strip()
     # Strip optional ```json ... ``` fences
     raw = re.sub(r"^```(?:json)?\s*", "", raw, flags=re.MULTILINE).rstrip("`").strip()
     # Extract first {...} block (Sonnet sometimes adds a trailing newline)

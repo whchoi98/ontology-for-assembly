@@ -7,7 +7,7 @@
 PoC: 5 thematic 클러스터 시드 + member_directory의 실 22대 의원 동적 매핑.
 의원의 *실제 정당·지역구*를 사용 → ADR-0004 위반 위험 0.
 
-Production: K-means + Cohere embed-v4 임베딩 (의원 활동 vector) + Sonnet 4.6 cluster naming.
+Production: K-means + Cohere embed-v4 임베딩 (의원 활동 vector) + Sonnet 5.6 cluster naming.
 
 References:
 - spec §3.1 시나리오 E

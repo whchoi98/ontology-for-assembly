@@ -81,7 +81,7 @@ export default function ObjectDetailPage() {
   const [error, setError] = useState<string | null>(null);
   // 연관 기사
   const [news, setNews] = useState<NewsItem[]>([]);
-  // Sonnet 4.6 페르소나별 인사이트
+  // Sonnet 5.6 페르소나별 인사이트
   const [persona, setPersona] = useState<PersonaId>('editorial');
   const [insight, setInsight] = useState<ObjectInsight | null>(null);
   const [insightLoading, setInsightLoading] = useState(false);
@@ -286,13 +286,13 @@ export default function ObjectDetailPage() {
         )}
       </section>
 
-      {/* Sonnet 4.6 페르소나별 인사이트 */}
+      {/* Sonnet 5.6 페르소나별 인사이트 */}
       <section className="mb-6">
         <div className="flex items-center justify-between mb-3">
           <div>
             <h2 className="text-base font-bold text-white tracking-tight">AI 인사이트</h2>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Sonnet 4.6 + 페르소나별 어조·관심사 · 정치 중립성 가드 자동 적용
+              Sonnet 5.6 + 페르소나별 어조·관심사 · 정치 중립성 가드 자동 적용
             </p>
           </div>
           <button

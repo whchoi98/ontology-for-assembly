@@ -142,7 +142,7 @@ export class ComputeStack extends cdk.Stack {
         ENABLE_NEPTUNE_REAL: 'true',
         OPENSEARCH_ENDPOINT: openSearchEndpoint,
         OPENSEARCH_INDEX: 'assembly-dev-kb-index',
-        BEDROCK_CHAT_MODEL_ID: 'global.anthropic.claude-sonnet-4-6',
+        BEDROCK_CHAT_MODEL_ID: 'global.anthropic.claude-sonnet-5-6',
         BEDROCK_EMBED_MODEL_ID: 'global.cohere.embed-v4:0',
         BEDROCK_RERANKER_INFERENCE_PROFILE_ARN: 'arn:aws:bedrock:ap-northeast-2::reranker',
         BEDROCK_KB_ID: 'kb-not-configured',

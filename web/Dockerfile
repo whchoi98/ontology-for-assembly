@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 
-# Next.js 14 App Router (standalone) - Fargate ARM64.
+# Next.js 16 App Router (standalone) - Fargate ARM64.
 # next.config.js의 `output: 'standalone'`이 .next/standalone/ 자급 번들 생성.
 
 FROM --platform=linux/arm64 node:20-slim AS deps

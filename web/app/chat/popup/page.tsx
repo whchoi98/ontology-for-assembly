@@ -200,7 +200,7 @@ export default function ChatPopupPage() {
           </button>
         </div>
         <div className="text-[10px] text-slate-400">
-          <span className="text-amber-300 font-medium">{personaName}</span> 어조 · Sonnet 4.6 · 정치 중립성 가드
+          <span className="text-amber-300 font-medium">{personaName}</span> 어조 · Sonnet 5.6 · 정치 중립성 가드
         </div>
 
         {/* 페르소나 선택 row */}

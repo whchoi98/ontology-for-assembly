@@ -1,13 +1,13 @@
 """Generic AI 인사이트 라우터 — gcc 패턴 차용.
 
 14 시나리오 모두에 동일한 `/api/insight?scenario={code}` 엔드포인트로
-Sonnet 4.6 기반 페르소나별 해석을 제공.
+Sonnet 5.6 기반 페르소나별 해석을 제공.
 
 각 시나리오는 다른 user_message 템플릿을 사용 (SCENARIO_PROMPTS).
 backend의 bedrock.invoke 단일 진입점 → political_balance_score + Guardrails 자동.
 
 References:
-- ADR-0001 (Sonnet 4.6 고정, Haiku silent downgrade 금지)
+- ADR-0001 (Sonnet 5.6 고정, Haiku silent downgrade 금지)
 - ADR-0004 (정치 중립성 다층 가드레일)
 - 차용: ontology-for-gcc의 insights_pipeline 패턴
 """
@@ -148,7 +148,7 @@ def generate_insight(
     req: InsightRequest,
     x_persona_id: Optional[str] = Header(default="editorial", alias="X-Persona-Id"),
 ) -> InsightResponse:
-    """시나리오·페르소나별 Sonnet 4.6 인사이트 생성.
+    """시나리오·페르소나별 Sonnet 5.6 인사이트 생성.
 
     backend의 bedrock.invoke 단일 진입점 사용 → political_balance_score +
     Guardrails 자동. 시나리오에 따라 user_message 템플릿이 다름.
@@ -170,7 +170,7 @@ def generate_insight(
     if len(context_text) > 4000:
         context_text = context_text[:4000] + "\n... (truncated)"
 
-    # gcc 5섹션 패턴 + 이모지 + 페르소나 CTA (Sonnet 4.6 + Guardrails 자동)
+    # gcc 5섹션 패턴 + 이모지 + 페르소나 CTA (Sonnet 5.6 + Guardrails 자동)
     user_message = _build_user_message(
         scenario_code=req.scenario_code,
         persona_id=pid,

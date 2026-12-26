@@ -31,7 +31,7 @@ api/
 │   ├── personas.py               # GET /api/personas (PERSONA_REGISTRY SSOT)
 │   └── ops.py                    # 운영 콘솔 5 패널 (/api/ops/*)
 ├── services/
-│   ├── bedrock.py                # Sonnet 4.6 invoke/invoke_stream 단일 진입점 (+ 결정적 demo mock)
+│   ├── bedrock.py                # Sonnet 5.6 invoke/invoke_stream 단일 진입점 (+ 결정적 demo mock)
 │   ├── neptune.py                # openCypher wrapper (parameters 키워드 강제)
 │   ├── opensearch.py             # BM25 + KNN + RRF
 │   ├── guardrails.py             # 가드레일 로직 + political_balance_score 계산

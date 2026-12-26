@@ -9,6 +9,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { CytoscapeView } from '../../../components/CytoscapeView';
 import { DataSourceBadge } from '../../../components/DataSourceBadge';
 
@@ -25,7 +26,8 @@ interface ListResponse {
 }
 
 
-export default function ClassListPage({ params }: { params: { type: string } }) {
+export default function ClassListPage() {
+  const params = useParams<{ type: string }>();
   const type = decodeURIComponent(params.type);
   const [data, setData] = useState<ListResponse | null>(null);
   const [loading, setLoading] = useState(true);

@@ -3,7 +3,7 @@
 /**
  * AIInsightPanel — gcc 패턴 차용, 14 시나리오 페이지 공통 컴포넌트.
  *
- * 시나리오 응답 데이터를 context로 백엔드에 전달 → Sonnet 4.6 페르소나별 해석.
+ * 시나리오 응답 데이터를 context로 백엔드에 전달 → Sonnet 5.6 페르소나별 해석.
  * 정치 중립성 가드 + balance_score 자동 적용 (api/services/bedrock.invoke).
  *
  * 사용:
@@ -108,7 +108,7 @@ export function AIInsightPanel({
           <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
             <span>{title}</span>
             <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-blue-500/15 border border-blue-500/30 text-blue-300">
-              Sonnet 4.6
+              Sonnet 5.6
             </span>
           </h2>
           <p className="text-[11px] text-slate-500 mt-0.5">
@@ -134,7 +134,7 @@ export function AIInsightPanel({
 
       {loading && !insight && (
         <div className="text-center py-6 text-slate-400 text-sm animate-pulse">
-          페르소나 적용 + Sonnet 4.6 분석 중...
+          페르소나 적용 + Sonnet 5.6 분석 중...
         </div>
       )}
 

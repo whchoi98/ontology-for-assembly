@@ -15,7 +15,7 @@ _DEFAULTS = {
     "NEPTUNE_PORT": "8182",
     "OPENSEARCH_ENDPOINT": "https://os-test.local",
     "OPENSEARCH_INDEX": "ontology-assembly-test-kb-index",
-    "BEDROCK_CHAT_MODEL_ID": "global.anthropic.claude-sonnet-4-6",
+    "BEDROCK_CHAT_MODEL_ID": "global.anthropic.claude-sonnet-5-6",
     "BEDROCK_EMBED_MODEL_ID": "global.cohere.embed-v4:0",
     "BEDROCK_RERANKER_INFERENCE_PROFILE_ARN": "arn:aws:bedrock:test::reranker",
     "BEDROCK_KB_ID": "kb-test",

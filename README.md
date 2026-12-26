@@ -16,7 +16,7 @@ AWS Bedrock + AgentCore + Neptune 위에서 **한국 언론사 Agentic 온톨로
 
 ## Overview
 
-`ontology-for-assembly` is a hands-on demonstration of how a 31-class domain ontology (legislators, bills, votes, committees, statements, parties, agencies, readers, advertisements, etc.) can power **23 distinct** Agentic AI scenarios for a Korean newsroom on AWS managed AI services. The demo deploys a multi-tier application — FastAPI backend, Next.js 14 frontend, AWS CDK infrastructure (6 stacks) — that integrates Bedrock Sonnet 4.6, AgentCore Memory and Code Interpreter, Neptune openCypher, OpenSearch Serverless hybrid search, and CloudFront-fronted ECS Fargate (Graviton ARM64).
+`ontology-for-assembly` is a hands-on demonstration of how a 31-class domain ontology (legislators, bills, votes, committees, statements, parties, agencies, readers, advertisements, etc.) can power **23 distinct** Agentic AI scenarios for a Korean newsroom on AWS managed AI services. The demo deploys a multi-tier application — FastAPI backend, Next.js 16 frontend, AWS CDK infrastructure (6 stacks) — that integrates Bedrock Sonnet 5.6, AgentCore Memory and Code Interpreter, Neptune openCypher, OpenSearch Serverless hybrid search, and CloudFront-fronted ECS Fargate (Graviton ARM64).
 
 Scenarios span semantic search, conversational reporter/reader agent with multi-turn memory, MD-grade insights with streaming token summaries, persona matching, legislator clustering, lookalike expansion, article ROI/CTR simulation, district map, neutrality guardrails, external signal fusion, vote-pattern outlier detection, **ad-match governance (keyword vs embedding vs Agent-judgment)**, full legislator journey timeline, and issue-vs-legislation correlation (A–N) — plus person-relationship analysis, petition-to-legislation, committee influence heatmap, promise tracking, topic burst, party cohesion, influence ranking, voting clusters, and swing-voter detection (O–W).
 
@@ -30,7 +30,7 @@ See `docs/superpowers/specs/2026-05-13-ontology-assembly-design.md` for the auth
 
 - **Semantic Search (A)** — Korean natural-language queries through OpenSearch BM25 (Nori) + Cohere KNN hybrid, fused with reciprocal-rank fusion, then reranked with `cohere.rerank-v3`.
 - **Three-stage chatbot comparison (B)** — Side-by-side Chatbot (RAG) vs Agent (Tool Use) vs Agentic AI (multi-agent: Planner / Graph / Analyst / Editor).
-- **Article Insights (C)** — Sonnet 4.6 streaming Korean summary plus AgentCore Code Interpreter rendering matplotlib charts with NanumGothic Korean glyphs.
+- **Article Insights (C)** — Sonnet 5.6 streaming Korean summary plus AgentCore Code Interpreter rendering matplotlib charts with NanumGothic Korean glyphs.
 - **Persona Match (D)** — 6 personas (editorial / data·AI / ad·sales / general reader / paid subscriber / B2B) with weighted KPI scoring.
 - **Legislator Clustering (E)** — sklearn KMeans with LLM-driven cluster labels (politically neutral abstractions).
 - **Lookalike Expansion (F)** — Cohere embed-v4 seed + OpenSearch KNN top-X% similarity.
@@ -92,7 +92,7 @@ See [.env.example](.env.example) for the full list of environment variables. Hig
 | Variable | Description |
 |----------|-------------|
 | `AWS_REGION` | `ap-northeast-2` |
-| `BEDROCK_CHAT_MODEL_ID` | `global.anthropic.claude-sonnet-4-6` (default) |
+| `BEDROCK_CHAT_MODEL_ID` | `global.anthropic.claude-sonnet-5-6` (default) |
 | `BEDROCK_EMBED_MODEL_ID` | `global.cohere.embed-v4:0` |
 | `BEDROCK_GUARDRAIL_ID` | political neutrality guardrail (ADR-0004) |
 | `ASSEMBLY_OPENAPI_KEY` | 국회 OpenAPI key |
@@ -104,7 +104,7 @@ See [.env.example](.env.example) for the full list of environment variables. Hig
 ```
 ontology-for-assembly/
 ├── api/                 FastAPI backend (Python 3.12, ARM64)
-├── web/                 Next.js 14 frontend (TypeScript, ARM64)
+├── web/                 Next.js 16 frontend (TypeScript, ARM64)
 ├── infra-cdk/           AWS CDK v2 — 6 stacks
 ├── data/                Real + synthetic + external data adapters
 ├── ontology/            Catalog scaffold (live catalog in api/services/objects_catalog.py)
@@ -150,7 +150,7 @@ MIT — see [LICENSE](LICENSE).
 
 ## 개요
 
-`ontology-for-assembly`는 31-class 도메인 온톨로지(의원, 의안, 표결, 위원회, 발언, 정당, 기관, 독자, 광고 등)가 AWS 매니지드 AI 서비스 위에서 한국 언론사를 위한 **23개** Agentic AI 시나리오를 어떻게 구동하는지 보여주는 실습형 데모입니다. FastAPI 백엔드, Next.js 14 프론트엔드, AWS CDK 인프라(6 stacks)로 구성된 다층 애플리케이션이 Bedrock Sonnet 4.6, AgentCore Memory와 Code Interpreter, Neptune openCypher, OpenSearch Serverless 하이브리드 검색, CloudFront 앞단에 ECS Fargate(Graviton ARM64)를 통합합니다.
+`ontology-for-assembly`는 31-class 도메인 온톨로지(의원, 의안, 표결, 위원회, 발언, 정당, 기관, 독자, 광고 등)가 AWS 매니지드 AI 서비스 위에서 한국 언론사를 위한 **23개** Agentic AI 시나리오를 어떻게 구동하는지 보여주는 실습형 데모입니다. FastAPI 백엔드, Next.js 16 프론트엔드, AWS CDK 인프라(6 stacks)로 구성된 다층 애플리케이션이 Bedrock Sonnet 5.6, AgentCore Memory와 Code Interpreter, Neptune openCypher, OpenSearch Serverless 하이브리드 검색, CloudFront 앞단에 ECS Fargate(Graviton ARM64)를 통합합니다.
 
 시나리오는 의미 검색, 다회차 메모리 기반 대화형 기자/독자 에이전트, 토큰 스트리밍 요약 기사 인사이트, 페르소나 매칭, 의원 클러스터링, 룩어라이크 확장, 기사 ROI/CTR 시뮬레이션, 지역구 지도, 정치 중립성 가드레일, 외부 신호 융합, 표결 패턴 변화 탐지, **광고 매칭 거버넌스(키워드·임베딩·Agent 판단 3-way)**, 의원 정치 여정 timeline, 사회 이슈 × 입법 상관(A–N) — 여기에 인물 관계 분석, 청원→입법, 위원회 영향력 heatmap, 공약 이행 추적, 토픽 burst, 정당 응집도, 의원 영향력 랭킹, 표결 cluster, swing voter 탐지(O–W)를 더해 총 23개에 걸쳐 있습니다.
 
@@ -170,7 +170,7 @@ MIT — see [LICENSE](LICENSE).
 
 - **의미 검색 (A)** — 의안·의원 한국어 자연어 쿼리 → BM25(Nori) + Cohere KNN + RRF + rerank-v3 → 1-hop 지식그래프 시각화.
 - **3단계 챗봇 (B)** — Chatbot/Agent/Agentic AI 사이드바이사이드 비교.
-- **기사 인사이트 (C)** — Sonnet 4.6 스트리밍 + Code Interpreter NanumGothic 한글 차트.
+- **기사 인사이트 (C)** — Sonnet 5.6 스트리밍 + Code Interpreter NanumGothic 한글 차트.
 - **페르소나 매칭 (D)** — 6 페르소나 KPI 가중치 그래프 워크.
 - **의원 클러스터링 (E)** — KMeans + LLM 라벨 (정치 중립 추상 라벨).
 - **룩어라이크 (F)** — Cohere embed-v4 + OpenSearch KNN top-X%.
@@ -225,7 +225,7 @@ npx cdk deploy --all
 ```
 ontology-for-assembly/
 ├── api/                 FastAPI 백엔드 (Python 3.12, ARM64)
-├── web/                 Next.js 14 프론트엔드 (TS, ARM64)
+├── web/                 Next.js 16 프론트엔드 (TS, ARM64)
 ├── infra-cdk/           AWS CDK v2 — 6 stacks
 ├── data/                실/합성/외부 데이터 어댑터
 ├── ontology/            카탈로그 스캐폴드 (실 카탈로그는 api/services/objects_catalog.py)

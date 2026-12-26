@@ -328,7 +328,7 @@ def get_object(
     )
 
 
-# ─── Object insight (Sonnet 4.6 페르소나별 요약) ─────────────────────────────
+# ─── Object insight (Sonnet 5.6 페르소나별 요약) ─────────────────────────────
 
 class ObjectInsightResponse(BaseModel):
     type: str
@@ -349,7 +349,7 @@ def get_object_insight(
     persona_id: str = "editorial",
 ) -> ObjectInsightResponse:
     class_name = _normalize_class_name(class_name)
-    """Sonnet 4.6 기반 객체 요약 + 페르소나별 인사이트.
+    """Sonnet 5.6 기반 객체 요약 + 페르소나별 인사이트.
 
     온톨로지 관계 그래프에서 객체 선택 시 호출. 페르소나에 맞는 어조·관심사로 요약 생성.
     backend는 bedrock.invoke 단일 진입점 → political_balance_score + Guardrails 자동 적용.

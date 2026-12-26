@@ -1,6 +1,6 @@
 # tools/prompts/
 
-LLM prompt 저장소 — Sonnet 4.6, Cohere embed-v4, rerank-v3에 보내는 *재사용 가능한 프롬프트 템플릿*.
+LLM prompt 저장소 — Sonnet 5.6, Cohere embed-v4, rerank-v3에 보내는 *재사용 가능한 프롬프트 템플릿*.
 
 ## 파일 규칙
 
@@ -16,7 +16,7 @@ LLM prompt 저장소 — Sonnet 4.6, Cohere embed-v4, rerank-v3에 보내는 *�
 1. **출처 명시 강제**: 모든 정량 수치에 `(출처: ...)` 필수.
 2. **정치 중립성**: 정파 단정·평가 표현 금지 (ADR-0004).
 3. **persona-aware**: `{persona_name_kr}`, `{persona_kpi_focus}` 같은 변수 사용.
-4. **시연 결정성**: 같은 입력 → 같은 출력 (Bedrock temperature 0.2 이하 권장).
+4. **시연 결정성**: 같은 입력 → 같은 출력 (Sonnet 5.x는 temperature를 받지 않으므로 출력 형식을 프롬프트로 고정).
 
 ## 사용
 

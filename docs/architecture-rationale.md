@@ -300,7 +300,7 @@ Query → Neptune cohort 추출 → OpenSearch로 유사 의안 매칭 → LLM �
 
 | Service | 역할 | "무엇을 결정하는가" |
 |---|---|---|
-| **Bedrock LLM (Sonnet 4.6)** | reasoning · 자연어 생성 · *어느 도구를 쓸지 판단* | "이 질문엔 KNN 검색? 아니면 Cypher 집계?" |
+| **Bedrock LLM (Sonnet 5.6)** | reasoning · 자연어 생성 · *어느 도구를 쓸지 판단* | "이 질문엔 KNN 검색? 아니면 Cypher 집계?" |
 | **AgentCore** | tool dispatcher · session memory · trace 관리 | "LLM의 tool call을 실제 service 호출로 변환" |
 | **OpenSearch (AOSS)** | 텍스트 의미 검색 (BM25 + KNN) | "이 query와 유사한 *문서 top-K*" |
 | **Neptune (Graph DB)** | 관계 traversal · cohort 집계 | "이 person의 *cohort·표결·이웃*" |

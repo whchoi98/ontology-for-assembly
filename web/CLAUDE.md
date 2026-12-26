@@ -1,4 +1,4 @@
-# web/ — Next.js 14 Frontend (TypeScript, ARM64)
+# web/ — Next.js 16 Frontend (TypeScript, ARM64)
 
 `web/`은 23 시나리오 페이지(A–W) + 의원 디렉토리 + 온톨로지 관계 그래프 + Object Explorer + 운영 콘솔 + 코드 지식 그래프(codegraph)를 담은 프론트. 6 페르소나 컨텍스트가 모든 화면에 일관 적용된다.
 

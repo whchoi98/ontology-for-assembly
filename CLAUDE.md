@@ -6,7 +6,7 @@ Project memory for Claude Code. This file is auto-loaded into every session and 
 
 `ontology-for-assembly` is a 30–60 minute proof-of-concept demo for a **한국 언론사 대상 Agentic AI + 지식그래프** scenario powered by 국회 열린데이터광장(open.assembly.go.kr) 공공 OpenAPI. AWS Bedrock + AgentCore + Neptune + OpenSearch Serverless 위에서 23개 wow 시나리오(A–W)와 6개 페르소나(편집국 · 데이터·AI · 광고·세일즈 · 일반 독자 · 유료 구독자 · 기업/B2B 정책 인텔리전스)를 통해 *3-단계 진화 비교(Chatbot → Agent → Agentic AI)*와 *AI 거버넌스 광고 매칭*을 시연한다.
 
-Multi-runtime monorepo: Python FastAPI backend, Next.js 14 frontend, AWS CDK infrastructure(6 stacks), synthetic-data loader가 일회성 ECS 태스크 겸용.
+Multi-runtime monorepo: Python FastAPI backend, Next.js 16 frontend, AWS CDK infrastructure(6 stacks), synthetic-data loader가 일회성 ECS 태스크 겸용.
 
 > 권위 스펙: `docs/superpowers/specs/2026-05-13-ontology-assembly-design.md` (14 base 시나리오 / 25+ 클래스 / 6 페르소나). 구현은 23 시나리오(A–W) / 31 클래스로 확장됨 (아래 표 참조).
 > 차용 원본: https://github.com/whchoi98/ontology-for-gcc (plan1-foundation 브랜치) — 디렉토리·스택·하니스·시나리오 골격 100% 차용, 도메인만 교체.
@@ -38,7 +38,7 @@ A–N은 base 14개, O–S는 사용자 요청 확장, T–W는 Phase 4f 고급 
 |---|---|---|---|
 | A | 의안·의원 의미 검색 | `search.py` | BM25(Nori) + Cohere KNN + RRF + rerank-v3, 1-hop 그래프 |
 | B | 데스크/독자 챗봇 | `chat.py` | 3-stage 진화 비교 — `three_stage.py` + `multi_agent.py` (Planner→Graph→Analyst→Editor) |
-| C | 기사 인사이트 | `insights.py` | Sonnet 4.6 + 합성 article 풀 토픽 필터 |
+| C | 기사 인사이트 | `insights.py` | Sonnet 5.6 + 합성 article 풀 토픽 필터 |
 | D | 데스크/관심사 페르소나 매칭 | `persona_match.py` | 6 페르소나 KPI 가중치 (topic·kpi·tone) |
 | E | 의원 정치성향 클러스터링 | `cluster.py` | thematic cluster + LLM 라벨링 (정당 비방 없이 추상 라벨) |
 | F | 유사 의원/의안 룩어라이크 | `lookalike.py` | cluster match + activity proximity + cross-party 신호 |
@@ -69,10 +69,10 @@ A–N은 base 14개, O–S는 사용자 요청 확장, T–W는 Phase 4f 고급 
 | Backend runtime | Python 3.12 on Fargate ARM64 |
 | Backend framework | FastAPI + Pydantic v2 + uvicorn |
 | Frontend runtime | Node.js 20 on Fargate ARM64 |
-| Frontend framework | Next.js 14 App Router (standalone) + React 18 + Tailwind |
+| Frontend framework | Next.js 16 App Router (standalone) + React 19 + Tailwind |
 | Graph DB | Amazon Neptune (openCypher) |
 | Search | OpenSearch Serverless (Nori BM25 + Cohere KNN, RRF fusion) |
-| Foundation models | Bedrock Sonnet 4.6 (chat/insights), Cohere embed-v4 (벡터), Cohere rerank-v3 |
+| Foundation models | Bedrock Sonnet 5.6 (chat/insights), Cohere embed-v4 (벡터), Cohere rerank-v3 |
 | Memory | AgentCore Memory (short-term session + long-term reader/staff namespaces) |
 | Sandbox | AgentCore Code Interpreter Firecracker microVM (matplotlib + NanumGothic) |
 | Maps | react-simple-maps + d3-geo + KOSTAT 17 시도 GeoJSON |
@@ -123,7 +123,7 @@ ontology-for-assembly/
 │   ├── aws_clients.py            # @lru_cache boto3 session
 │   └── Dockerfile                # API + 일회성 데이터 로더 겸용
 │   # 인증은 API 계층에 없음 — edge(Lambda@Edge JWT + API Gateway API Key)에서 강제
-├── web/                          Next.js 14 App Router
+├── web/                          Next.js 16 App Router
 │   ├── app/                      # 23 시나리오 페이지 + objects + ops + members + mindmap + codegraph
 │   ├── components/               # AppShell, Sidebar, TopBar, PersonaSwitch, GuidedTour,
 │   │                             # CytoscapeView, KoreaChoropleth, ChatThread, ToolCallPanel,
@@ -191,7 +191,7 @@ make wow-eval
 
 ### Models
 
-- Bedrock chat/insights는 Sonnet 4.6 고정 (`BEDROCK_CHAT_MODEL_ID=global.anthropic.claude-sonnet-4-6`). Haiku로 silent downgrade 금지.
+- Bedrock chat/insights는 Sonnet 5.6 고정 (`BEDROCK_CHAT_MODEL_ID=global.anthropic.claude-sonnet-5-6`). Haiku로 silent downgrade 금지.
 - 리랭커 Cohere rerank-v3 cross-region inference profile, 실패 시 RRF fallback.
 
 ### Infrastructure

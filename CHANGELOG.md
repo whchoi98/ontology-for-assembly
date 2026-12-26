@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed — Next.js 14.2 → 16.5.3, React 18 → 19.3 (2026-12-26)
+- `next` 14.2.30의 Critical 취약점 때문에 16.5.3으로 올리고 `react`·`react-dom`을 19.3.1로 맞춤. `/objects/[type]`은 `params` prop 대신 `useParams()`를 쓴다(Next 16에서 `params`는 Promise).
+- React 19를 지원하지 않는 `react-simple-maps` 3을 5.1로 교체. 5는 상태별 `style`을 받지 않아 `KoreaChoropleth`가 hover·pressed를 직접 전환하고, `ZoomableGroup`에 `center`를 명시한다.
+- `next lint`가 없어져 `npm run lint` script 제거(ESLint 설정은 원래 없었음). 운영 의존성 `npm audit` 5건 → 0건.
+
+### Changed — Bedrock Sonnet 4.6 → Sonnet 5.6 (2026-12-26)
+- `BEDROCK_CHAT_MODEL_ID` 기본값과 api task env를 `global.anthropic.claude-sonnet-5-6`으로 변경. `invoke()`·`invoke_stream()`·codegraph 라벨러가 `temperature` 대신 `output_config.effort=low`를 보내고, 추론 블록을 건너뛰고 text 블록만 읽는다. 추론 토큰이 포함되므로 `max_tokens`를 2배로 상향.
+- 모델이 거절하거나 본문 없이 끝나면 `alarm_reason="model_no_answer"`와 안내 문구를 반환.
+
 ### Fixed — 챗봇: 의원 "유사/투표성향 비슷" 질문이 활동 이력만 반복 (2026-06-16)
 - 챗(시나리오 B) Stage 2/3가 쿼리에서 의원 이름을 감지하면 **intent와 무관하게 항상 journey(의정활동 이력)** 컨텍스트를 세팅 → "이해민과 투표성향 비슷한 의원은?" 질문에도 활동 이력만 반복 출력.
 - `three_stage.stage2_agent` + `multi_agent.run_agentic_pipeline`에 **유사-의원 intent**("비슷·유사·닮은·투표성향·룩어라이크·lookalike·similar") 분기 추가 → `lookalike_builder`(시나리오 F, cluster+활동근접+cross-party)로 유사 의원 top-5 반환 + `bedrock` mock 렌더 분기. 순수 활동이력 질문은 journey 유지. (사용자 신고 2026-06-16, 검증: 이해민→김도읍 0.98·어기구 0.95 등.)

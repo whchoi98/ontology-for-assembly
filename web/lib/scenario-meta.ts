@@ -37,7 +37,7 @@ export const SCENARIO_META: Record<string, ScenarioMeta> = {
   B: {
     code: 'B',
     title: '데스크 챗봇',
-    tech: 'Bedrock Sonnet 4.6 + AgentCore Memory + 10 도구. mode=agentic 단일 stream (phase ordered list).',
+    tech: 'Bedrock Sonnet 5.6 + AgentCore Memory + 10 도구. mode=agentic 단일 stream (phase ordered list).',
     useCases: [
       '자유 대화로 의원·의안·정책 trend 묻기 (예: "AI 입법 발의 많은 의원 3명")',
       '의원 2-3명 비교 또는 의안 변천사 추적 — Tool Use trace 우측 패널에 실시간',
@@ -48,7 +48,7 @@ export const SCENARIO_META: Record<string, ScenarioMeta> = {
   C: {
     code: 'C',
     title: '기사 인사이트',
-    tech: 'Sonnet 4.6 스트리밍 + Code Interpreter 차트 + Bedrock Guardrails. 5-section gcc 패턴.',
+    tech: 'Sonnet 5.6 스트리밍 + Code Interpreter 차트 + Bedrock Guardrails. 5-section gcc 패턴.',
     useCases: [
       '합성 기사 60건 풀에서 토픽 선택 → 헤드라인·발견·해석·함의·권고 자동 생성',
       'MD/PDF 다운로드로 데스크 회의 자료·기획 보고서 즉시 활용',
@@ -59,7 +59,7 @@ export const SCENARIO_META: Record<string, ScenarioMeta> = {
   D: {
     code: 'D',
     title: '페르소나 매칭',
-    tech: '6 페르소나 KPI 가중치 그래프 워크 + reasons LLM 라벨링. Bedrock Sonnet 4.6.',
+    tech: '6 페르소나 KPI 가중치 그래프 워크 + reasons LLM 라벨링. Bedrock Sonnet 5.6.',
     useCases: [
       '콘텐츠 → 6 페르소나 적합도 매트릭스 + reasons 시각화',
       '광고·구독 타겟팅 + 콘텐츠 큐레이션 의사결정 정량 근거',
@@ -70,7 +70,7 @@ export const SCENARIO_META: Record<string, ScenarioMeta> = {
   E: {
     code: 'E',
     title: '의원 클러스터링',
-    tech: 'KMeans + Cohere embed-v4 활동 vector + Sonnet 4.6 cluster 라벨링. ADR-0004 (정당 무관).',
+    tech: 'KMeans + Cohere embed-v4 활동 vector + Sonnet 5.6 cluster 라벨링. ADR-0004 (정당 무관).',
     useCases: [
       '5 thematic cluster 시각화 — 토픽 활동 vector 기반 (정당 색 미사용)',
       'cross-party 협력 그룹 발굴 + 의제별 핵심 의원 식별',

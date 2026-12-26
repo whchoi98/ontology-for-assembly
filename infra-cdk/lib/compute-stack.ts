@@ -217,6 +217,15 @@ export class ComputeStack extends cdk.Stack {
       }),
     });
 
+    // GuardDuty 런타임 모니터링은 에이전트 컨테이너를 추가하고 그 이미지를 실행 역할로 내려받는다.
+    // 저장소는 AWS 소유 계정에 있고 계정은 리전마다 다르다(이 값은 ap-northeast-2용).
+    for (const task of [apiTaskDef, webTaskDef]) {
+      task.addToExecutionRolePolicy(new iam.PolicyStatement({
+        actions: ['ecr:BatchCheckLayerAvailability', 'ecr:GetDownloadUrlForLayer', 'ecr:BatchGetImage'],
+        resources: ['arn:aws:ecr:ap-northeast-2:914738172881:repository/aws-guardduty-agent-fargate'],
+      }));
+    }
+
     const webService = new ecs.FargateService(this, 'WebService', {
       cluster,
       taskDefinition: webTaskDef,

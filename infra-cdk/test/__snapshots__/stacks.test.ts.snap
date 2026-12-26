@@ -759,6 +759,15 @@ exports[`스냅샷 (drift 감지) compute 스택 스냅샷 1`] = `
                 ],
               },
             },
+            {
+              "Action": [
+                "ecr:BatchCheckLayerAvailability",
+                "ecr:GetDownloadUrlForLayer",
+                "ecr:BatchGetImage",
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:ecr:ap-northeast-2:914738172881:repository/aws-guardduty-agent-fargate",
+            },
           ],
           "Version": "2012-10-17",
         },
@@ -1223,6 +1232,15 @@ exports[`스냅샷 (drift 감지) compute 스택 스냅샷 1`] = `
                   "Arn",
                 ],
               },
+            },
+            {
+              "Action": [
+                "ecr:BatchCheckLayerAvailability",
+                "ecr:GetDownloadUrlForLayer",
+                "ecr:BatchGetImage",
+              ],
+              "Effect": "Allow",
+              "Resource": "arn:aws:ecr:ap-northeast-2:914738172881:repository/aws-guardduty-agent-fargate",
             },
           ],
           "Version": "2012-10-17",
